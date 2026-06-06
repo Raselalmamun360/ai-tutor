@@ -55,8 +55,10 @@ class MainActivity : ComponentActivity() {
                             val subjectId = backStackEntry.arguments?.getString("subjectId") ?: "math"
                             val subjectInfo = getSubjectInfo(classNum, subjectId)
 
+                            // Scope ViewModel to the NavBackStackEntry so it is destroyed on back-press
+                            // and a fresh one (loading history from disk) is created on re-entry
                             val chatViewModel: ChatViewModel = viewModel(
-                                key = "chat_${classNum}_$subjectId",
+                                viewModelStoreOwner = backStackEntry,
                                 factory = object : androidx.lifecycle.ViewModelProvider.Factory {
                                     @Suppress("UNCHECKED_CAST")
                                     override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T =

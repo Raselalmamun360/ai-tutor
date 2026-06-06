@@ -79,14 +79,22 @@ class ChatViewModel(
 
     // ── Send message ────────────────────────────────────────────────────────────
 
+    private fun persist() {
+        if (classNum != 0 && subjectId.isNotEmpty()) {
+            repo.save(classNum, subjectId, messages.toList())
+        }
+    }
+
     fun sendMessage(text: String) {
         if (text.isBlank()) return
         messages.add(ChatMessage("user", text))
+        persist() // save user message immediately
 
         val provider = secureStorage.getProvider()
         val apiKey = secureStorage.getApiKey(provider)?.trim()
         if (apiKey.isNullOrBlank()) {
             messages.add(ChatMessage("assistant", "⚠️ সেটিংসে গিয়ে $provider API কী সেট করুন।"))
+            persist()
             return
         }
 
@@ -132,9 +140,10 @@ class ChatViewModel(
                 }
 
                 messages.add(ChatMessage("assistant", response))
-                repo.save(classNum, subjectId, messages.toList())
+                persist()
             } catch (e: Exception) {
                 messages.add(ChatMessage("assistant", "❌ ত্রুটি: ${e.localizedMessage ?: "সংযোগ বিচ্ছিন্ন"}"))
+                persist() // save error too so user messages are not lost
             } finally {
                 isLoading = false
             }

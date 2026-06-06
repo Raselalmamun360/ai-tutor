@@ -1,8 +1,11 @@
 package com.app.ai.tutor.bd.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -12,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.ai.tutor.bd.data.local.SecureStorage
@@ -288,8 +293,49 @@ fun SettingsScreen() {
                         Spacer(Modifier.width(8.dp))
                         Text("সম্পর্কে", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text("AI Tutor - বাংলাদেশী শিক্ষার্থীদের জন্য ডিজিটাল অধ্যয়ন কক্ষ", modifier = Modifier.padding(top = 8.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("AI Tutor - বাংলাদেশী শিক্ষার্থীদের জন্য ডিজিটাল অধ্যয়ন কক্ষ", fontSize = 14.sp)
+                    Spacer(Modifier.height(4.dp))
                     Text("সংস্করণ: 1.0.0", fontSize = 12.sp, color = Color.Gray)
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = Color(0xFFEEEEEE))
+                    Spacer(Modifier.height(12.dp))
+                    Text("তৈরি করেছে", fontSize = 12.sp, color = Color.Gray)
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clickable {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://porio.bd"))
+                                )
+                            }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("P", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text("Porio Team", fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                                color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("porio.bd", fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = TextDecoration.Underline)
+                                Spacer(Modifier.width(4.dp))
+                                Icon(Icons.Default.OpenInNew, null,
+                                    modifier = Modifier.size(12.dp),
+                                    tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
                 }
             }
         }
