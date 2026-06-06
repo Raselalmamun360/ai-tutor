@@ -40,7 +40,7 @@ app-example
 
 # generated native folders
 /ios
-/android
+# /android removed - this IS the app now
 
 # IDE
 .vscode/
