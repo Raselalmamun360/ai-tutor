@@ -14,7 +14,6 @@ export default function SettingsScreen() {
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
-  const [showModelPicker, setShowModelPicker] = useState(false);
 
   const provider = PROVIDERS.find((p) => p.id === selectedProvider)!;
 
@@ -145,65 +144,67 @@ export default function SettingsScreen() {
             {PROVIDERS.map(renderProviderCard)}
           </View>
 
-          {/* Step 2: Model Selection */}
-          {provider.models.length > 1 && (
-            <View className="bg-surface border border-border rounded-xl p-4">
-              <View className="flex-row items-center gap-2 mb-3">
-                <View className="w-6 h-6 rounded-full bg-primary items-center justify-center">
-                  <Text className="text-white text-xs font-bold">২</Text>
-                </View>
-                <Text className="text-base font-semibold text-foreground">মডেল নির্বাচন করুন</Text>
+          {/* Step 2: Model Selection — always shown */}
+          <View className="bg-surface border border-border rounded-xl p-4">
+            <View className="flex-row items-center gap-2 mb-3">
+              <View className="w-6 h-6 rounded-full bg-primary items-center justify-center">
+                <Text className="text-white text-xs font-bold">২</Text>
               </View>
-              <Pressable
-                onPress={() => setShowModelPicker((v) => !v)}
-                style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
-                className="flex-row items-center justify-between border border-border rounded-lg px-3 py-2.5 bg-background"
-              >
-                <Text className="text-sm text-foreground flex-1">
-                  {provider.models.find((m) => m.id === selectedModel)?.label ?? selectedModel}
-                </Text>
-                <MaterialIcons
-                  name={showModelPicker ? "expand-less" : "expand-more"}
-                  size={20}
-                  color={colors.muted}
-                />
-              </Pressable>
-              {showModelPicker && (
-                <View className="mt-2 border border-border rounded-lg overflow-hidden">
-                  {provider.models.map((m, i) => (
-                    <Pressable
-                      key={m.id}
-                      onPress={() => {
-                        setSelectedModel(m.id);
-                        setShowModelPicker(false);
-                      }}
-                      style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-                      className={`px-3 py-2.5 flex-row items-center justify-between ${
-                        i > 0 ? "border-t border-border" : ""
-                      } ${selectedModel === m.id ? "bg-primary/5" : "bg-background"}`}
-                    >
-                      <Text
-                        className={`text-sm ${
-                          selectedModel === m.id ? "text-primary font-semibold" : "text-foreground"
-                        }`}
-                      >
-                        {m.label}
-                      </Text>
-                      {selectedModel === m.id && (
-                        <MaterialIcons name="check" size={16} color={colors.primary} />
-                      )}
-                    </Pressable>
-                  ))}
-                </View>
-              )}
+              <Text className="text-base font-semibold text-foreground">মডেল নির্বাচন করুন</Text>
             </View>
-          )}
+            {provider.models.map((m) => {
+              const active = selectedModel === m.id;
+              return (
+                <Pressable
+                  key={m.id}
+                  onPress={() => setSelectedModel(m.id)}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                  className={`flex-row items-center gap-3 px-3 py-3 rounded-lg mb-2 border ${
+                    active ? "border-primary" : "border-border"
+                  }`}
+                  android_ripple={{ color: "rgba(0,0,0,0.05)" }}
+                >
+                  <View
+                    style={{
+                      width: 18,
+                      height: 18,
+                      borderRadius: 9,
+                      borderWidth: 2,
+                      borderColor: active ? colors.primary : colors.border,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {active && (
+                      <View
+                        style={{
+                          width: 9,
+                          height: 9,
+                          borderRadius: 5,
+                          backgroundColor: colors.primary,
+                        }}
+                      />
+                    )}
+                  </View>
+                  <Text
+                    style={{ color: active ? colors.primary : colors.foreground }}
+                    className="text-sm font-medium flex-1"
+                  >
+                    {m.label}
+                  </Text>
+                  {active && (
+                    <MaterialIcons name="check-circle" size={18} color={colors.primary} />
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
 
           {/* Step 3: API Key */}
           <View className="bg-surface border border-border rounded-xl p-4">
             <View className="flex-row items-center gap-2 mb-3">
               <View className="w-6 h-6 rounded-full bg-primary items-center justify-center">
-                <Text className="text-white text-xs font-bold">{provider.models.length > 1 ? "৩" : "২"}</Text>
+                <Text className="text-white text-xs font-bold">৩</Text>
               </View>
               <Text className="text-base font-semibold text-foreground">API কী দিন</Text>
             </View>
