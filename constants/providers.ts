@@ -53,12 +53,12 @@ export const PROVIDERS: ProviderInfo[] = [
     freeLabel: "সম্পূর্ণ বিনামূল্যে",
     format: "openai-compatible",
     baseUrl: "https://api.groq.com/openai/v1",
-    defaultModel: "llama-3.3-70b-versatile",
+    defaultModel: "llama-3.1-8b-instant",
     models: [
-      { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (সেরা)" },
-      { id: "llama3-8b-8192", label: "Llama 3 8B (দ্রুত)" },
-      { id: "mixtral-8x7b-32768", label: "Mixtral 8x7B" },
+      { id: "llama-3.1-8b-instant", label: "Llama 3.1 8B Instant (দ্রুত, প্রস্তাবিত)" },
+      { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (উন্নত)" },
       { id: "gemma2-9b-it", label: "Gemma 2 9B" },
+      { id: "llama3-70b-8192", label: "Llama 3 70B" },
     ],
   },
   {

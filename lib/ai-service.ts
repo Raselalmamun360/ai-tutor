@@ -85,6 +85,59 @@ class AIService {
       }
     } catch (error) {
       console.error("Error calling AI API:", error);
+      const msg = error instanceof Error ? error.message.toLowerCase() : "";
+      // Network / DNS errors
+      if (
+        msg.includes("network") ||
+        msg.includes("unable to resolve") ||
+        msg.includes("no address") ||
+        msg.includes("failed to fetch") ||
+        msg.includes("network request failed") ||
+        msg.includes("enotfound") ||
+        msg.includes("timeout")
+      ) {
+        return {
+          text: "",
+          error:
+            "ইন্টারনেট সংযোগ নেই বা AI সার্ভারে পৌঁছানো যাচ্ছে না।\n\nনিশ্চিত করুন:\n• ফোনের WiFi বা মোবাইল ডেটা চালু আছে\n• সেটিংসে অন্য AI প্রদানকারী ব্যবহার করে দেখুন (যেমন Groq)",
+        };
+      }
+      // Model not found (400 with model-related message)
+      if (
+        msg.includes("model") ||
+        msg.includes("not found") ||
+        msg.includes("does not exist") ||
+        msg.includes("unknown model")
+      ) {
+        return {
+          text: "",
+          error:
+            "মডেলটি পাওয়া যায়নি। সেটিংসে গিয়ে অন্য একটি মডেল নির্বাচন করুন।",
+        };
+      }
+      // Auth / key errors
+      if (
+        msg.includes("401") ||
+        msg.includes("403") ||
+        msg.includes("api key") ||
+        msg.includes("invalid api") ||
+        msg.includes("unauthorized") ||
+        msg.includes("authentication")
+      ) {
+        return {
+          text: "",
+          error:
+            "API কী সঠিক নয়। সেটিংসে গিয়ে API কী যাচাই করুন।",
+        };
+      }
+      // Rate limit
+      if (msg.includes("429") || msg.includes("quota") || msg.includes("rate limit")) {
+        return {
+          text: "",
+          error:
+            "API সীমা শেষ হয়ে গেছে। কিছুক্ষণ পরে আবার চেষ্টা করুন অথবা অন্য প্রদানকারী ব্যবহার করুন।",
+        };
+      }
       return {
         text: "",
         error: "AI সেবা অস্থায়ীভাবে উপলব্ধ নয়। পরে চেষ্টা করুন।",
