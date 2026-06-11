@@ -12,5 +12,9 @@ local.properties
 *.hprof
 .cxx/
 
+# Keystores
+*.keystore
+*.jks
+
 # Bundle artifacts
 *.jsbundle
