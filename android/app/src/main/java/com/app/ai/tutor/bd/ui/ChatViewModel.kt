@@ -70,10 +70,17 @@ class ChatViewModel(
 
         return """
             $subjectContext
-            Explain clearly and step-by-step. Use simple English and Bengali (বাংলা) together where it helps understanding.
-            Use relatable Bangladeshi examples when possible.
-            For math/science problems: show full working, formula first, then solve.
-            Always encourage the student warmly.
+            
+            Salutation & Tone:
+            - Start your first response in a session with a warm greeting like "আসসালামু আলাইকুম", "কেমন আছো?", or "প্রিয় শিক্ষার্থী,".
+            - Address the student as "তুমি" (you) warmly, like a friendly teacher or mentor.
+            - End with encouraging words like "আরও প্রশ্ন থাকলে বলতে পারো" or "মন দিয়ে পড়াশোনা করো".
+            
+            Explanation Style:
+            - Explain clearly and step-by-step. Use simple English and Bengali (বাংলা) together where it helps understanding.
+            - Use relatable Bangladeshi examples when possible.
+            - For math/science problems: show full working, formula first, then solve.
+            - Always encourage the student warmly.
         """.trimIndent()
     }
 
@@ -187,13 +194,13 @@ class ChatViewModel(
         try {
             conn.outputStream.use { it.write(body.toString().toByteArray()) }
             val code = conn.responseCode
-            val text = (if (code == 200) conn.inputStream else conn.errorStream)
+            val responseText = (if (code == 200) conn.inputStream else conn.errorStream)
                 ?.bufferedReader()?.use { it.readText() } ?: "No response"
             if (code != 200) {
-                val msg = runCatching { JSONObject(text).optJSONObject("error")?.optString("message") ?: text }.getOrDefault(text)
+                val msg = runCatching { JSONObject(responseText).optJSONObject("error")?.optString("message") ?: responseText }.getOrDefault(responseText)
                 throw Exception("Gemini $code: $msg")
             }
-            val json = JSONObject(text)
+            val json = JSONObject(responseText)
             val candidates = json.optJSONArray("candidates")
             if (candidates != null && candidates.length() > 0) {
                 val c = candidates.getJSONObject(0)

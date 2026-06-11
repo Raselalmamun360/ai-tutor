@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -285,56 +286,97 @@ fun SettingsScreen() {
                 }
             }
 
-            // ── About ───────────────────────────────────────────────────────
-            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            // ── Brand & Support ─────────────────────────────────────────────
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Color(0xFFEEEEEE))
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                        Text("সম্পর্কে", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("অ্যাপ সম্পর্কিত", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text("AI Tutor - বাংলাদেশী শিক্ষার্থীদের জন্য ডিজিটাল অধ্যয়ন কক্ষ", fontSize = 14.sp)
-                    Spacer(Modifier.height(4.dp))
-                    Text("সংস্করণ: 1.0.0", fontSize = 12.sp, color = Color.Gray)
-                    Spacer(Modifier.height(12.dp))
-                    HorizontalDivider(color = Color(0xFFEEEEEE))
-                    Spacer(Modifier.height(12.dp))
-                    Text("তৈরি করেছে", fontSize = 12.sp, color = Color.Gray)
-                    Spacer(Modifier.height(6.dp))
+                    
+                    Spacer(Modifier.height(16.dp))
+                    
+                    Text(
+                        "AI Tutor - বাংলাদেশী শিক্ষার্থীদের জন্য একটি আধুনিক ডিজিটাল অধ্যয়ন কক্ষ। আমরা কৃত্রিম বুদ্ধিমত্তা ব্যবহার করে পড়াশোনাকে আরও সহজ এবং আনন্দদায়ক করার লক্ষ্যে কাজ করছি।",
+                        fontSize = 13.sp,
+                        lineHeight = 20.sp,
+                        color = Color.DarkGray
+                    )
+
+                    Spacer(Modifier.height(20.dp))
+                    
+                    // Support Section
+                    Surface(
+                        color = Color(0xFFF1F5F9),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("সহযোগিতা ও সাহায্যের জন্য", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+                            Spacer(Modifier.height(8.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        val url = "https://wa.me/8801318667777"
+                                        val i = Intent(Intent.ACTION_VIEW)
+                                        i.data = Uri.parse(url)
+                                        context.startActivity(i)
+                                    }
+                            ) {
+                                Surface(
+                                    color = Color(0xFF25D366),
+                                    shape = CircleShape,
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Default.Phone, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column {
+                                    Text("WhatsApp Support", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text("01318667777", fontSize = 13.sp, color = Color.DarkGray)
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Text("চ্যাট করুন", fontSize = 11.sp, color = Color(0xFF25D366), fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .clickable {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://porio.bd"))
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Column(
+                            modifier = Modifier.clickable {
+                                val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://porio.bd"))
+                                context.startActivity(i)
+                            }
+                        ) {
+                            Text("ডেভেলপমেন্ট পার্টনার", fontSize = 11.sp, color = Color.Gray)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Porio BD Team", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    "porio.bd", 
+                                    fontSize = 13.sp, 
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = TextDecoration.Underline
                                 )
                             }
-                            .padding(vertical = 4.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text("P", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            }
                         }
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text("Porio Team", fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                                color = MaterialTheme.colorScheme.primary)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("porio.bd", fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    textDecoration = TextDecoration.Underline)
-                                Spacer(Modifier.width(4.dp))
-                                Icon(Icons.Default.OpenInNew, null,
-                                    modifier = Modifier.size(12.dp),
-                                    tint = MaterialTheme.colorScheme.primary)
-                            }
-                        }
+                        Text("v1.0.0", fontSize = 11.sp, color = Color.LightGray, modifier = Modifier.padding(bottom = 2.dp))
                     }
                 }
             }

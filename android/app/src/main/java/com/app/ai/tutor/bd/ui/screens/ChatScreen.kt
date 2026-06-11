@@ -10,12 +10,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,6 +25,7 @@ import com.app.ai.tutor.bd.data.SubjectInfo
 import com.app.ai.tutor.bd.data.api.ChatMessage
 import com.app.ai.tutor.bd.data.getClassLabel
 import com.app.ai.tutor.bd.ui.ChatViewModel
+import com.app.ai.tutor.bd.ui.TtsManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,6 +36,15 @@ fun ChatScreen(
     subjectInfo: SubjectInfo?,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val ttsManager = remember { TtsManager(context) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            ttsManager.shutdown()
+        }
+    }
+
     // Load history for this class+subject on first composition
     LaunchedEffect(classNum, subjectId) {
         viewModel.initSession(classNum, subjectId, subjectInfo)
@@ -219,7 +231,9 @@ fun ChatScreen(
             if (messages.isEmpty()) {
                 item { WelcomeCard(classNum, subjectInfo) }
             }
-            items(messages) { message -> ChatBubble(message) }
+            items(messages) { message -> 
+                ChatBubble(message, onSpeak = { ttsManager.speak(it) }) 
+            }
         }
     }
 }
@@ -259,7 +273,7 @@ private fun WelcomeCard(classNum: Int, subjectInfo: SubjectInfo?) {
 }
 
 @Composable
-fun ChatBubble(message: ChatMessage) {
+fun ChatBubble(message: ChatMessage, onSpeak: (String) -> Unit) {
     val isUser = message.role == "user"
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -274,15 +288,52 @@ fun ChatBubble(message: ChatMessage) {
             ),
             shadowElevation = 1.dp
         ) {
-            Text(
-                text = message.content,
-                modifier = Modifier
-                    .widthIn(max = 300.dp)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                color = if (isUser) Color.White else Color.Black,
-                fontSize = 15.sp,
-                lineHeight = 22.sp
-            )
+            Column {
+                Text(
+                    text = message.content,
+                    modifier = Modifier
+                        .widthIn(max = 300.dp)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    color = if (isUser) Color.White else Color.Black,
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp
+                )
+                
+                if (!isUser) {
+                    Row(
+                        modifier = Modifier
+                            .widthIn(max = 300.dp)
+                            .padding(bottom = 8.dp, end = 8.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Button(
+                            onClick = { onSpeak(message.content) },
+                            modifier = Modifier.height(32.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                                contentColor = MaterialTheme.colorScheme.primary
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.VolumeUp,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    "শুনুন",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

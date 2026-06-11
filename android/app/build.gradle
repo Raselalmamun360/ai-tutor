@@ -1,6 +1,12 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 
+def localProperties = new java.util.Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+
 def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
 
 /**
@@ -63,15 +69,27 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            def storeFileProp = project.findProperty('MYAPP_RELEASE_STORE_FILE') ?: localProperties.getProperty('MYAPP_RELEASE_STORE_FILE')
+            def storePasswordProp = project.findProperty('MYAPP_RELEASE_STORE_PASSWORD') ?: localProperties.getProperty('MYAPP_RELEASE_STORE_PASSWORD')
+            def keyAliasProp = project.findProperty('MYAPP_RELEASE_KEY_ALIAS') ?: localProperties.getProperty('MYAPP_RELEASE_KEY_ALIAS')
+            def keyPasswordProp = project.findProperty('MYAPP_RELEASE_KEY_PASSWORD') ?: localProperties.getProperty('MYAPP_RELEASE_KEY_PASSWORD')
+
+            if (storeFileProp) {
+                storeFile file(storeFileProp)
+                storePassword storePasswordProp
+                keyAlias keyAliasProp
+                keyPassword keyPasswordProp
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Signing with release key
+            signingConfig signingConfigs.release
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
