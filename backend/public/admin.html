@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>AI Tutor admin</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif }
+  body { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px }
+  h2 { margin: 36px 0 8px; font-size: 18px }
+  form, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end }
+  label { display: grid; gap: 2px; font-size: 13px }
+  input, select, textarea, button { font: inherit; padding: 6px 10px }
+  textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 13px }
+  .wide { flex: 1 1 380px }
+  .scroll { overflow-x: auto }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #8884; font-size: 14px }
+  td button { margin-right: 6px; padding: 3px 8px }
+  h3 { margin: 20px 0 4px; font-size: 15px }
+  #readerText { white-space: pre-wrap }
+  dialog { max-width: 720px }
+  [hidden] { display: none !important }
+  #msg { min-height: 1.5em; font-weight: 600 }
+</style>
+<h1>AI Tutor admin</h1>
+<p id="msg" role="status"></p>
+<form id="login">
+  <label>Admin token <input id="token" type="password" autocomplete="current-password" required></label>
+  <button>Sign in</button>
+</form>
+<main id="main" hidden>
+  <p id="stats"></p>
+
+  <h2>Provider API keys</h2>
+  <div class="scroll"><table><thead><tr><th>Provider<th>Label<th>Key<th>Status<th></tr></thead><tbody id="keys"></tbody></table></div>
+  <form id="addKey">
+    <label>Provider <select id="provider"></select></label>
+    <label>Label <input id="label" maxlength="60"></label>
+    <label>API key <input id="key" type="password" autocomplete="off" required></label>
+    <button>Add key</button>
+  </form>
+
+  <h2>Models</h2>
+  <p>One <code>provider:model</code> per line, tried from top to bottom.</p>
+  <form id="routes">
+    <label class="wide">Free users <textarea id="free" rows="5"></textarea></label>
+    <label class="wide">Subscribers <textarea id="paid" rows="5"></textarea></label>
+    <button>Save models</button>
+  </form>
+
+  <h2>Textbook library</h2>
+  <p id="libraryStats"></p>
+  <div class="row">
+    <label>School year <select id="year"></select></label>
+    <label>Class <select id="class"></select></label>
+    <button id="refresh" type="button">Check NCTB now</button>
+  </div>
+  <h3>Official NCTB books</h3>
+  <div class="scroll"><table><thead><tr><th>Book<th>English version<th></tr></thead><tbody id="books"></tbody></table></div>
+  <h3>Saved lessons</h3>
+  <div class="scroll"><table><thead><tr><th>Lesson<th>Saved on<th>Times used<th></tr></thead><tbody id="lessons"></tbody></table></div>
+  <dialog id="reader"><form method="dialog"><button>Close</button></form><h3 id="readerTitle"></h3><p id="readerText"></p></dialog>
+
+  <h2>Users</h2>
+  <form id="search"><label>Name or email <input id="q" type="search"></label><button>Search</button></form>
+  <div class="scroll"><table><thead><tr><th>Name<th>Email<th>Subscribed until<th></tr></thead><tbody id="users"></tbody></table></div>
+</main>
+<script src="/admin.js"></script>
+</html>

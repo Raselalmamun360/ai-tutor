@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DB_PATH: /data/tutor.db
+      PORT: "8080"
+    ports: ["127.0.0.1:${API_PORT:-8080}:8080"] # only this machine: HTTPS comes from caddy below or your own web server
+    volumes: ["tutor-data:/data"]
+    restart: unless-stopped
+    logging: { options: { max-size: 10m, max-file: "3" } }
+
+  # Automatic HTTPS. Runs only with COMPOSE_PROFILES=https in .env, because it needs ports 80 and 443 to itself.
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  tutor-data:
+  caddy-data:
